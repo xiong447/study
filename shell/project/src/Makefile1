@@ -1,0 +1,12 @@
+test:main.o china.o beijing.o xja.o
+	gcc -I ../include main.o china.o beijing.o xja.o -o test
+main.o:main.c
+	gcc -I ../include main.c -c -o main.o
+china.o:china.c
+	gcc -I ../include china.c -c -o china.o
+beijing.o:beijing.c
+	gcc -I ../include beijing.c -c -o beijing.o
+xja.o:xja.c
+	gcc -I ../include xja.c -c -o xja.o
+clean:
+	rm main.o china.o beijing.o xja.o test

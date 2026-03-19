@@ -1,0 +1,192 @@
+一.选择题
+1.C
+2.C
+3.A
+4.C
+5.B
+6.D
+7.C
+8.B
+9.C
+10.B
+11.B
+12.C
+13.B
+14.C
+15.A
+16.C
+17.C
+18.B
+19.A
+20.A
+二.判断题
+1.对
+2.对
+3.对
+4.错
+5.对
+6.错
+7.错
+8.错
+9.对
+10.对
+三.简答题
+1.
+原因：数据发送不是定长发送，接收方无法判断发送方发送的每个数据的长度，导致多个数据发送会发生粘包
+解决方法：固定长度发送数据，接受方也按固定长度接受
+2.
+DNS:把www.baidu.com转成服务器IP地址
+ARP:本地网络里，把 IP 转成设备 MAC 地址，确保数据能传给路由器
+IP:根据 IP 地址，给数据找从本地到百度服务器的传输路径
+TCP:和百度服务器建立可靠连接，通过三次握手
+HTTP协议:浏览器发请求给百度服务器，百度给浏览器回复网页的页面
+3.
+CREATE TABLE student(name CHAR,id INT,sex CHAR,score INT);
+SELECT * FROM student WHERE sex = '女' AND score = 80;
+SELECT * FROM student ORDER BY score DESC;
+INSERT INTO student(name,id,sex) VALUES('tom', 1007, '男');
+DELETE FROM student WHERE name='jack';
+四.编程题
+
+server.C
+#include <head.h>
+
+typedef struct MSG{
+    char name[128];
+    char sex;
+    char id[128];
+    char class[128];
+}msg_t;
+
+int main(int argc, const char *argv[]){
+    int ret = 0;
+    char buff[128] = {0};
+    sqlite3 *my_db = NULL;
+    //打开数据库
+	sqlite3_open("HQYJ.db", &my_db);
+    //删除旧表创建题目要求的表
+	strcpy(buff, "DROP TABLE employee");
+    if(SQLITE_OK != (ret = sqlite3_exec(my_db, buff, NULL, NULL,NULL))){
+        printf("sqlite3_exec error");
+        exit(EXIT_FAILURE);
+    }
+	strcpy(buff, "CREATE TABLE employee(name CHAR,sex CHAR,id CHAR,class CHAR)");
+	if(SQLITE_OK != (ret = sqlite3_exec(my_db, buff, NULL, NULL,NULL))){
+        printf("sqlite3_exec error");
+        exit(EXIT_FAILURE);
+    }
+
+    if(3 != argc){
+        printf("Usage : %s <IP> <PORT>\n", argv[0]);
+        exit(EXIT_FAILURE);
+    }
+
+    int sockfd = socket(AF_INET, SOCK_STREAM, 0);
+    if(-1 == sockfd)
+        ERR_LOG("socket error");
+
+    struct sockaddr_in serveraddr;
+    serveraddr.sin_family = AF_INET;
+    serveraddr.sin_port = htons(atoi(argv[2]));
+    serveraddr.sin_addr.s_addr = inet_addr(argv[1]);
+    socklen_t serveraddr_len = sizeof(serveraddr);
+
+    if(-1 == bind(sockfd, (struct sockaddr *)&serveraddr, serveraddr_len))
+        ERR_LOG("bind error");
+
+    if(-1 == listen(sockfd, 5))
+        ERR_LOG("listen error");
+    
+    struct sockaddr_in clientaddr;
+    socklen_t clientaddr_len = sizeof(clientaddr);
+
+    int nbytes = 0;
+    int acceptfd = 0;
+    msg_t msg;
+    char temp[128] = {0};
+
+    while(1){
+        if(-1 == (acceptfd = accept(sockfd, (struct sockaddr *)&clientaddr, &clientaddr_len))){
+            ERR_LOG("accept error");
+        }
+        while(1){
+            if(-1 == (nbytes = recv(acceptfd, &msg, sizeof(msg_t), 0))){
+                ERR_LOG("recv error");
+            }
+            sprintf(temp, "INSERT INTO employee VALUES('%s','%c','%s','%s')", msg.name, msg.sex,msg.id,msg.class);
+            if(SQLITE_OK != (ret = sqlite3_exec(my_db, temp, NULL, NULL,NULL))){
+                printf("sqlite3_exec error");
+                exit(EXIT_FAILURE);
+		    }
+            memset(temp, 0, sizeof(temp));
+        }
+        close(acceptfd);
+    }
+    sqlite3_close(my_db);
+    close(sockfd);
+    return 0;
+}
+
+client.C
+#include <my_head.h>
+
+typedef struct MSG{
+    char name[128];
+    char sex;
+    char id[128];
+    char class[128];
+}msg_t;
+
+int main(int argc, const char *argv[]){
+
+
+    if(3 != argc){
+        printf("Usage : %s <IP> <PORT>\n", argv[0]);
+        exit(EXIT_FAILURE);
+    }
+
+    int sockfd = socket(AF_INET, SOCK_STREAM, 0);
+    if(-1 == sockfd)
+        ERR_LOG("socket error");
+    
+    struct sockaddr_in serveraddr;
+    serveraddr.sin_family = AF_INET;
+    serveraddr.sin_port = htons(atoi(argv[2]));
+    serveraddr.sin_addr.s_addr = inet_addr(argv[1]);
+    socklen_t serveraddr_len = sizeof(serveraddr);
+
+    if(-1 == connect(sockfd, (struct sockaddr *)&serveraddr, serveraddr_len))
+        ERR_LOG("connect error");
+    char buff[512] = {0};
+    int i = 0;
+    msg_t msg;
+    FILE *fp = fopen("name.txt","r");
+    while(NULL != fgets(buff,sizeof(buff),fp)){
+        buff[strlen(buff)-1] = '\0';
+        i = 0;
+        while(':'!= buff[i]){
+            msg.name[i] = buff[i];
+            i++;
+        }
+        msg.name[i] = '\0';
+        i++;
+        while(':'!= buff[i]){
+            msg.sex= buff[i];
+            i++;
+        }
+        i++;
+        while(':'!= buff[i]){
+            msg.id[i]= buff[i];
+            i++;
+        }
+        msg.id[i] = '\0';
+        i++;
+        strcpy(msg.class,buff+i);
+        if(-1 == send(sockfd, &msg, sizeof(msg_t), 0)){
+            ERR_LOG("send error");
+        }
+    }
+    fclose(fp);
+    close(sockfd);
+    return 0;
+}

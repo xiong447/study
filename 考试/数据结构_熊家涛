@@ -1,0 +1,143 @@
+一
+1.A
+2.C
+3.A
+4.C
+5.A
+6.B
+7.C
+8.C
+9.D
+10.B
+11.B
+12.B
+13.B
+14.B
+15.A
+16.B
+17.C
+18.B
+19.C
+20.D
+二
+1.顺序
+2.数据域 指针域
+3.入栈 出栈
+4.先入先出
+5.(rear+1)%MaxSize
+6.递归出口
+7.2^(n-1)
+8.2^n-1
+9.O(n)
+10。顺序表
+三
+1.       A
+       /
+     B
+    / \
+   C    D
+    \  / \
+     E F  G
+         /
+        H     
+后序ECFHGDBA
+层序ABCDEFGH
+2.
+首先创建两个队列，分别为A和B
+入栈:
+判断A队列是否为空
+如果A队列为空，将入队列元素放入A队列中，
+将B队列元素依次出栈放入到A队列中.
+如果A队列不为空，将入队列元素放入B队列中，
+将A队列元素依次出栈放入到B队列中.
+出栈:
+判断A队列是否为空
+如果A队列不为空，就在A队列中出栈
+如果A队列为空
+在判断B队列是否为空
+如果B队列为空，则整个栈为空
+如果B队列不为空，就在B队列中出栈
+3.
+    int *xja
+    int **xja
+    int xja[128]
+    int xja[3][4]
+    int *xja[3]
+    int (*xja)[3]
+    int *xja(int);
+    int (*xja)(int)
+    int (*xja[3])(int)
+4.
+define N 10
+typedef strunt my_queue{
+    int data[N];
+    int rear;
+    int front;
+}queue_t
+
+如果(rear+1)%N==front时表示该队列满了
+
+如果rear==front时表示该队列为空
+
+int push_queue(queue_t *my_queue,int num){
+    if(NULL==my_queue){
+        return -1;
+    }
+    if((my_queue->rear+1)%N==front){
+        return -1;
+    }
+    my_queue->data[my_queue->rear]=num;
+    my_queue->rear=(my_queue->rear+1)%N;
+    return 0;
+}
+
+
+
+四
+1.int
+2. 
+int function(queue_t *my_queue, node_t *root){
+    if(NULL==my_queue||NULL==root){
+        return -1;
+    }
+    printf("%d",root->num);
+    
+    return 0;
+}
+
+2.快速排序
+
+int my_sort(int *p,int low,int high){
+    int temp = p[high];
+    p[high] = p[low];
+    p[low] = temp;
+}
+
+int queck_sort1(int *p,int low,int high){
+    int flag=p[low];
+    while(low<high){
+        while(p[high]>flag){
+            high--;
+        }
+        if(low<high){
+            my_sort(p,low,high);
+            low++;
+        }
+        while(p[low]<flag){
+            low++
+        }
+        if(low<high){
+            my_sort(p,low,high);
+            high--;
+        }
+    }
+    return low;
+}
+
+int queck_sort2(int *p,int low,int high){
+    if(low<high){
+        int ret = queck_sort1(p,low,high);
+        queck_sort2(p,int low,ret-1);
+        queck_sort2(p,int ret+1,high);
+    }
+}

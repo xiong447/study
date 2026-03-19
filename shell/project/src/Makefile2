@@ -1,0 +1,15 @@
+TARGET=test
+OBJ=main.o china.o beijng.o xja.o
+FLAG=-c -o
+INCLUDE=-I ../include 
+
+$(TARGET):$(OBJ)
+	gcc $(INCLUDE) $(OBJ) -o $(TARGET)
+main.o:main.c
+	gcc $(INCLUDE) main.c $(FLAG) main.o
+china.o:china.c
+	gcc $(INCLUDE) china.c $(FLAG) main.o
+xja.o:xja.c
+	gcc $(INCLUDE) xja.c $(FLAG) xja.o
+clean:
+	rm main.o china.o xja.o beijing.o 

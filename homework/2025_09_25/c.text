@@ -1,0 +1,24 @@
+1、什么是绝对路径，什么是相对路径?
+绝对路径：相对于根目录的路径
+相对路径：相对于当前所在路径的路径
+
+2、gcc编译器编译C语言的4步?
+预处理，编译，汇编，链接
+
+3、C语言中的32个关键字
+数据类型:char,double,int,float,short,long,unsigned,signed,struct,union,void,enum,
+控制语句:for,do,while,break,continue,if,else,goto,switch,case,default,return,
+存储类型:auto,register,static,extern,const,
+其他关键字sizeof,typedef,volatile
+
+4、源码，反码，补码
+源码:最直观的表示方法，给人看的
+反码:用来给源码和补码做转换的
+补码:给计算机看的
+无符号数：源码，反码，补码都是一样的
+有符号的正数：源码，反码，补码都是一样的
+有符号的负数：反码==源码符号位不变，其他位按位取反
+             补码==反码+1
+             
+5、运算符的优先级
+单算移关与 异或逻条赋

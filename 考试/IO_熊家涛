@@ -1,0 +1,137 @@
+----------------选择题--------------------
+1.D
+2.A
+3.A
+4.A
+5.B
+6.C
+7.C
+8.B
+9.A
+10.D
+11.C
+12.B
+13.B
+14.D
+15.D
+16.B
+17.D
+18.C
+19.B
+20.A
+----------------判断题--------------------
+1.对
+2.错
+3.对
+4.对
+5.错
+6.错
+7.对
+8.错
+9.对
+10.错
+----------------简答题--------------------
+1.
+系统调用：可移植性较差，没有缓冲区，执行效率较低，实时性强
+库函数：可移植性较好，有缓冲区，执行效率较高
+2.
+进程：
+是资源分配的基本单位，
+进程会分配内存空间，
+多进程安全性较高
+线程：
+是系统调度的基本单位，
+线程不会分配内存空间，
+多个线程共用进程的内存，多线程安全性较差，执行效率较高
+3.
+静态库：
+格式为libxxx.a,
+编译时会将静态库中的机器指令编译到可执行文件中，可执行文件的体积相对较大，执行效率相对较高
+更新后需要重新编译
+静态库制作：
+先把.c文件编译成.o文件
+gcc   -c   xxx.c  -o  xxx.o.
+再把.o文件制作成静态库
+ar  -cr  libxxx.a  xxx.o
+动态库：
+格式为libxxx.so
+编译时只会将动态库中的函数符号表编译到可执行文件中，
+可执行文件的体积相对较小，执行效率较低。
+更新后不需要重新编译
+动态库制作：
+先把.c文件编译成.o文件
+gcc  -c  -fPIC  xxx.c  -o  xxx.o
+再把.o文件制作成动态库
+gcc  -shared  xxx.o  ...  -o  libxxx.so
+----------------编程题--------------------
+1.
+#include <my_head.h>
+
+void my_func(int num){
+    if(SIGCHLD==num){
+        wait(NULL);
+        printf("回收子进程成功\n");
+    }
+}
+
+int main(int argc, const char *argv[]){
+    signal(SIGCHLD,my_func);
+    pid_t pid = 0;
+    if(-1 ==(pid = fork())){
+        printf("fork error");
+        exit(EXIT_FAILURE);
+    }else if(0 < pid){//父
+        while(1){
+            printf("父进程\n");
+            sleep(1);
+        }
+    }else if(0 == pid){//子
+        printf("子进程\n");
+        sleep(2);
+    }
+
+    return 0;
+}
+2.
+#include <my_head.h>
+
+int main(int argc, const char *argv[]){
+    if(3!=argc){
+        printf("格式：%s 源文件名 目标文件名\n",argv[0]);
+        exit(EXIT_FAILURE);
+    }
+    pid_t pid = 0;
+    if(-1==(pid = fork())){
+        printf("fork error");
+        exit(EXIT_FAILURE);
+    }else if(0 < pid){//A进程读取⽂件 src.txt 中的内容并写⼊有名管道fifo中 
+        int fd_1 = 0;
+        int fd_2 = 0;
+        if(-1 == (fd_1 = open(argv[1],O_RDONLY)))
+            ERR_LOG("open error");
+        if(-1 == (fd_2 = open("my_fifo", O_WRONLY)))
+            ERR_LOG("open error");
+        char buff[1024] = {0};
+        int ret = 0;
+        while(0 != (ret = read(fd_1,buff,sizeof(buff)))){
+            write(fd2,buff,ret);
+        }
+        close(fd_1);
+        close(fd_2);
+    }else if(0 == pid){//B进程读取有名管道fifo中的内容并写⼊ dest.txt ⽂件中 
+        int fd_1 = 0;
+        int fd_2 = 0;
+        if(-1 == (fd_1 = open(argv[2],O_WRONLY)))
+            ERR_LOG("open error");
+        if(-1 == (fd_2 = open("my_fifo", O_RDONLY)))
+            ERR_LOG("open error");
+        char buff[1024] = {0};
+        int ret = 0;
+        while(0 != (ret = read(fd_2,buff,sizeof(buff)))){
+            write(fd_1,buff,ret);
+        }
+        close(fd_1);
+        close(fd_2);
+    }
+    return 0;
+}
